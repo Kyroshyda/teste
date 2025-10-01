@@ -1,0 +1,515 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap');
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Montserrat", sans-serif;
+}
+/* Estilo do Corpo: Fundo e Centralização */
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  /* Fundo com gradiente preto, vermelho e branco */
+  background: linear-gradient(
+    173deg,
+    rgb(0, 0, 0) 0%,        /* Preto quase opaco */
+    rgba(255, 0, 0, 0.842) 80%,      /* Vermelho translúcido */
+    rgb(255, 255, 255) 115%  /* Branco bem suave */
+  );
+}
+
+/* --- Estilos Comuns para Pop-ups (Telas) --- */
+.popup-container {
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 15px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s ease;
+}
+.popup-container.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.popup-container .quiz-box {
+  position: relative;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  background: #FFFFFF; 
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(255, 0, 0, 0.4); 
+  transform: translateY(-50px);
+  transition: all 0.4s ease-out;
+}
+.popup-container.active .quiz-box {
+  opacity: 1;
+  z-index: 10;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* --- 1. Estilos para a Tela de Configuração --- */
+.config-container {
+  z-index: 10;
+  width: 415px;
+  padding: 25px;
+  text-align: center;
+}
+.config-container .config-title {
+  font-size: 1.31rem;
+  color: #000000; 
+}
+.config-container .config-option {
+  margin-top: 25px;
+}
+.config-option .option-title {
+  font-weight: 500;
+  font-size: 1.125rem;
+  margin-bottom: 20px;
+  color: #000000; 
+}
+/* Grid para botões de Categoria */
+.category-options-container { /* Nome da classe corrigido no HTML, era .config-option .category-options */
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(2, 1fr);
+}
+/* Flexbox para botões de N. de Questões */
+.num-questions-container { /* Nome da classe corrigido no HTML, era .config-option .question-options */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 30px;
+  justify-content: center;
+}
+/* Estilo Básico dos Botões de Opção */
+.config-container button { /* Alvo simplificado para todos os botões no container */
+  padding: 12px;
+  font-size: 0.938rem;
+  color: #000000; 
+  cursor: pointer;
+  font-weight: 500;
+  border-radius: 6px;
+  background: #FFFFFF; 
+  border: 1px solid #FF0000; 
+  transition: 0.3s ease;
+}
+/* Estilo dos Botões Ativos/Selecionados */
+.category-option.active, /* Selecionadores mais específicos para evitar conflito com .start-quiz-btn */
+.num-questions-option.active {
+  color: #FF0000 !important; 
+  border-color: #FF0000 !important; 
+  background: #FFDADA !important; /* Fundo vermelho claro para ativo */
+}
+.category-option:hover,
+.num-questions-option:hover,
+.quiz-content .answer-options li:hover { /* Alvo correto para o hover da resposta */
+  background: #FFEEEE; 
+}
+.num-questions-container button {
+  flex: 1 1 10%;
+}
+/* Estilo do Botão "Começar" */
+.config-container .start-quiz-btn,
+.quiz-footer .next-question-btn,
+.result-container .try-again-btn,
+.start-quiz-from-study-btn { /* Adicionado o botão de estudo */
+  color: #FFFFFF; 
+  border: none;
+  font-weight: 500;
+  background: #FF0000; 
+  padding: 13px 25px;
+  cursor: pointer;
+  font-size: 1rem;
+  border-radius: 6px;
+  transition: background 0.3s ease;
+}
+.config-container .start-quiz-btn,
+.start-quiz-from-study-btn {
+  margin-top: 30px;
+  display: block; /* Garante que o botão de estudo ocupe a largura total */
+  width: 100%;
+}
+.config-container .start-quiz-btn:hover,
+.quiz-footer .next-question-btn:hover,
+.result-container .try-again-btn:hover,
+.start-quiz-from-study-btn:hover {
+  background: #B20000; /* Vermelho escuro no hover */
+}
+
+/* --- 2. Estilos para a Tela do Quiz --- */
+.quiz-container {
+  width: 480px;
+}
+/* Cabeçalho do Quiz (Preto) */
+.quiz-container .quiz-header {
+  display: flex;
+  padding: 14px 25px;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 3px 6px rgba(255, 0, 0, 0.4); 
+  background: #000000; 
+  border-radius: 6px 6px 0 0;
+}
+.quiz-header .quiz-title {
+  font-size: 1.43rem;
+  font-weight: 700;
+  color: #FFFFFF; 
+}
+/* Timer (Vermelho) */
+.quiz-header .quiz-timer {
+  display: flex;
+  width: 70px;
+  color: #FFFFFF; 
+  gap: 5px;
+  align-items: center;
+  background: #FF0000; 
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+.quiz-header .quiz-timer span {
+  font-size: 1.4rem;
+}
+/* Conteúdo do Quiz (Branco) */
+.quiz-container .quiz-content {
+  padding: 20px 25px 25px;
+  background: #FFFFFF; 
+  border-radius: 0 0 6px 6px;
+  color: #000000; 
+}
+.quiz-content .question-text {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #000000; 
+}
+/* Lista de Opções */
+.quiz-content .answer-options {
+  list-style: none;
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+  flex-direction: column;
+}
+.quiz-content .answer-options li { /* Alvo corrigido para li */
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 13px 16px;
+  border: 1px solid #FF0000; 
+  background: #FFFFFF; 
+  justify-content: space-between;
+  transition: 0.3s ease;
+  color: #000000; 
+}
+.quiz-content .answer-options li span { /* Alvo corrigido para li span */
+  display: block;
+  flex-shrink: 0;
+  margin: -4px -3px -4px 12px;
+  color: #FF0000; 
+}
+/* Estilo para opção INCORRETA */
+.quiz-content .answer-options li.incorrect {
+  border-color: #FF0000; 
+  background: #FFDADA; 
+  color: #B20000; 
+}
+.quiz-content .answer-options li.incorrect span {
+  color: #FF0000;
+}
+/* Estilo para opção CORRETA */
+.quiz-content .answer-options li.correct {
+  border-color: #B7E1C1; 
+  background: #D4EDDA; 
+  color: #155724; 
+}
+.quiz-content .answer-options li.correct span {
+  color: #16AE56; 
+}
+/* Rodapé do Quiz (Preto) */
+.quiz-container .quiz-footer {
+  padding: 15px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #FF0000; 
+  background: #000000; 
+  border-radius: 0 0 6px 6px;
+}
+.quiz-footer .question-status {
+  font-weight: 500;
+  color: #FFFFFF; 
+}
+.quiz-footer .question-status b {
+  font-weight: 600;
+}
+.quiz-footer .next-question-btn {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 9px 17px;
+  pointer-events: none; /* Desabilita o botão inicialmente */
+  opacity: 0.7;
+}
+/* Estilo para quando o botão for ativado pelo JS */
+.quiz-footer .next-question-btn:not([disabled]) {
+    pointer-events: auto;
+    opacity: 1;
+}
+
+
+/* --- 3. Estilos para a Tela de Resultado --- */
+.result-container {
+  text-align: center;
+  padding: 40px;
+  width: 410px;
+  background: #FFFFFF; 
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(255, 0, 0, 0.3);
+  color: #000000; 
+}
+.result-container .result-img {
+  width: 110px;
+}
+.result-container .result-title {
+  margin-top: 30px;
+  color: #000000; 
+}
+.result-container .result-message {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin-top: 15px;
+  color: #000000; 
+}
+.result-container .result-message b {
+  font-weight: 700;
+  color: #FF0000; 
+}
+.result-container .try-again-btn {
+  padding: 12px 20px;
+  margin-top: 30px;
+  background: #FF0000; 
+  color: #FFFFFF; 
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+.result-container .try-again-btn:hover {
+  background: #B20000; 
+}
+
+/* --- Estilos para o Cabeçalho de Navegação (Menu) --- */
+.main-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    /* Flexbox ajustado para responsividade */
+    display: flex;
+    flex-wrap: wrap; /* PERMITE A QUEBRA DE LINHA */
+    justify-content: center; /* CENTRALIZA OS ITENS */
+    gap: 10px; /* ESPAÇAMENTO ENTRE OS LINKS */
+    /* Fim do Flexbox ajustado */
+
+    align-items: center;
+    padding: 15px 20px;
+    background: rgba(0, 0, 0, 0.9); 
+    box-shadow: 0 2px 10px rgba(255, 0, 0, 0.5); 
+    z-index: 20; 
+}
+.main-header .nav-link {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 8px 15px;
+    /* margin: 0 8px; - Removida para usar o 'gap' */
+    border-radius: 4px;
+    transition: 0.3s ease;
+}
+.main-header .nav-link:hover {
+    background: rgba(255, 0, 0, 0.7); /* Vermelho no hover */
+    color: #FFFFFF;
+}
+.main-header .nav-link.active {
+    background: #FF0000; /* Vermelho forte para o link ativo (Início) */
+    font-weight: 600;
+}
+
+/* --- Estilos para a Tela de Introdução (HOME) --- */
+.home-container {
+    text-align: center;
+    padding: 50px 30px;
+    width: 415px;
+}
+.home-container .home-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #FF0000; /* Título em destaque vermelho */
+}
+.home-container .home-subtitle {
+    font-size: 1.125rem;
+    font-weight: 500;
+    margin: 15px 0 40px;
+    color: #000000;
+}
+
+/* Estilo do Botão PLAY (Grande e Centralizado) */
+.home-container .play-quiz-btn {
+    color: #FFFFFF; 
+    border: none;
+    font-weight: 600;
+    background: #FF0000; /* Vermelho vibrante */
+    padding: 20px 60px;
+    cursor: pointer;
+    font-size: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+    transition: background 0.3s ease, transform 0.1s;
+}
+.home-container .play-quiz-btn:hover {
+    background: #B20000; /* Vermelho escuro no hover */
+}
+.home-container .play-quiz-btn:active {
+    transform: scale(0.98);
+}
+
+/* --- Estilos para a Tela de Estudo (NOVA) --- */
+.study-container {
+    width: 415px; /* Define uma largura padrão para o container de estudo */
+    padding: 25px;
+    text-align: center;
+}
+.study-container .study-title {
+    font-size: 1.31rem;
+    color: #000000; 
+}
+.study-container .study-content-text {
+    margin-top: 20px;
+    text-align: left;
+    color: #333;
+}
+.study-content-text h2 {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+    color: #FF0000;
+}
+.study-content-text hr {
+    border: 0;
+    border-top: 1px solid #FFDADA;
+    margin-bottom: 10px;
+}
+.study-content-text p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Estilo do container dos botões de subcategoria */
+.study-subcategories {
+    display: flex;
+    justify-content: center; 
+    gap: 10px; /* Reduzido o gap para telas pequenas */
+    margin-top: 25px;
+    margin-bottom: 25px;
+    flex-wrap: wrap; 
+}
+
+/* Estilo base dos botões de subcategoria */
+.study-subcategories button {
+    padding: 8px 15px; /* Reduzido o padding */
+    background: #000000; 
+    color: #FFFFFF; 
+    border: 1px solid #FF0000; 
+    border-radius: 6px; 
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    font-size: 0.85rem; /* Fonte menor */
+    line-height: 1.2;
+    text-align: left;
+    flex: 1 1 auto; /* Permite que o botão cresça e encolha */
+    max-width: 180px; /* Limita a largura máxima do botão */
+}
+.study-subcategories button b {
+    display: block;
+    font-size: 0.95rem;
+}
+.study-subcategories button small {
+    display: block;
+    font-weight: 300;
+    margin-top: 2px;
+}
+
+/* Estilo Hover (quando o mouse passa por cima) */
+.study-subcategories button:hover {
+    background: #FF0000; 
+    color: #000000; 
+    border-color: #000000; 
+    transform: translateY(-2px); 
+    box-shadow: 0 4px 8px rgba(255, 0, 0, 0.4); 
+}
+
+/* --- Responsividade Geral --- */
+@media (min-width: 625px) {
+    /* Adiciona um padding-top ao body para evitar que o conteúdo fique sob o cabeçalho */
+    body {
+        padding-top: 80px; 
+    }
+}
+
+/* Ajuste de responsividade para TELAS MENORES (Celulares) */
+@media (max-width: 624px) {
+  .config-container,
+  .quiz-container,
+  .study-container, /* Adicionado para tela de estudo */
+  .home-container,
+  .result-container {
+    max-width: 95%; /* Limita a largura em telas menores */
+    padding: 20px; /* Padding reduzido */
+  }
+
+  /* Ajuste CRÍTICO para o cabeçalho de navegação */
+  .main-header {
+      padding: 10px 5px; /* Padding vertical e horizontal menor */
+      gap: 5px; /* Espaço entre links menor */
+  }
+  .main-header .nav-link {
+      font-size: 0.8rem; /* Fonte menor */
+      padding: 5px 8px; /* Padding de link menor */
+  }
+  body {
+      padding-top: 100px; /* Aumenta o espaço para o cabeçalho quebrado em duas linhas */
+  }
+
+  /* Outros ajustes de responsividade */
+  .quiz-container .quiz-content {
+    padding: 20px;
+  }
+  .quiz-content .answer-options li {
+    padding: 12px 10px 12px 14px;
+  }
+  .num-questions-container {
+    padding: 0 10px; /* Padding do container de números reduzido */
+  }
+  .quiz-header .quiz-title,
+  .quiz-content .question-text {
+    font-size: 1.2rem;
+  }
+  .quiz-header .quiz-timer {
+      width: 60px;
+      font-size: 0.9rem;
+  }
+}
